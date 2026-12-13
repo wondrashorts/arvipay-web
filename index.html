@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: wss:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>ArviPay — Terima Pembayaran QRIS di Tokomu</title>
+<meta name="description" content="Terima pembayaran QRIS di tokomu, uang langsung masuk ke rekeningmu. ArviPay tidak memegang dana pembeli.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a href="#/" style="text-decoration:none"><span class="logo">Arvi<span>Pay</span></span></a>
+  <span class="spacer"></span>
+  <span id="top-auth"></span>
+</div></header>
+
+<main>
+<!-- ============ LANDING ============ -->
+<section id="view-landing" class="view">
+ <div class="wrap wrap-wide">
+  <div id="demo-banner-landing"></div>
+  <div class="hero">
+    <h1>Terima pembayaran QRIS di tokomu, uang langsung masuk ke rekeningmu.</h1>
+    <p>Pembeli bayar pakai QRIS apa saja. Uangnya masuk ke QRIS milikmu sendiri — ArviPay hanya membantu tokomu tahu pembayaran sudah lunas, otomatis.</p>
+    <div class="btn-row">
+      <a class="btn" href="#/daftar">Daftar Gratis</a>
+      <a class="btn btn-ghost" href="#/masuk">Masuk</a>
+    </div>
+  </div>
+  <div class="steps3">
+    <div class="step"><span class="step-n">1</span><div><b>Pasang QRIS kamu</b><p class="muted">Unggah QRIS statis dari bank atau e-wallet kamu. Uang pembeli tetap masuk ke sana.</p></div></div>
+    <div class="step"><span class="step-n">2</span><div><b>Pasang aplikasi pendengar</b><p class="muted">Satu HP Android di toko membaca notifikasi pembayaran masuk, lalu melapor ke ArviPay.</p></div></div>
+    <div class="step"><span class="step-n">3</span><div><b>Tokomu tahu otomatis</b><p class="muted">Setiap pesanan dibuatkan QR dengan nominal pas. Begitu cocok, status jadi Lunas dengan sendirinya.</p></div></div>
+  </div>
+  <div class="faq">
+    <h2 class="page" style="font-size:20px">Sering ditanyakan</h2>
+    <details><summary>Apakah ArviPay memegang dana saya?</summary><p>Tidak. Pembeli membayar langsung ke QRIS milikmu. ArviPay tidak pernah menerima, menahan, atau meneruskan uang pembeli.</p></details>
+    <details><summary>Saya butuh apa saja?</summary><p>Dua hal: QRIS statis milikmu (dari bank atau e-wallet) dan satu HP Android untuk aplikasi pendengar yang membaca notifikasi pembayaran.</p></details>
+    <details><summary>E-wallet apa yang didukung?</summary><p>Saat ini DANA dan GoPay — aplikasi pendengar membaca notifikasi pembayaran masuk dari keduanya.</p></details>
+    <details><summary>Apakah pembeli bisa bayar pakai aplikasi apa saja?</summary><p>Bisa. Pembeli memindai QR dengan aplikasi pembayaran apa pun yang mendukung QRIS.</p></details>
+  </div>
+  <div style="margin:26px 0"><a class="btn" href="#/daftar">Mulai Sekarang — Gratis</a></div>
+  <p class="small" style="text-align:center">ArviPay · uang pembeli masuk langsung ke QRIS milikmu</p>
+  <p class="small" style="text-align:center;margin-top:10px"><a href="#/harga">Harga</a> · <a href="#/syarat">Syarat Layanan</a> · <a href="#/privasi">Kebijakan Privasi</a></p>
+ </div>
+</section>
+
+<!-- ============ MASUK / DAFTAR ============ -->
+<section id="view-auth" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/">← Kembali</a>
+  <h2 class="page" id="auth-title">Selamat datang di ArviPay</h2>
+  <p class="muted" id="auth-sub">Tulis emailmu — kami kenali apakah kamu sudah punya akun.</p>
+  <div id="demo-banner-auth"></div>
+  <div id="auth-err"></div>
+  <div class="card">
+    <!-- Tahap 1: email -->
+    <div id="auth-stage-email">
+      <label class="f" for="auth-email">Email</label>
+      <input type="email" id="auth-email" autocomplete="email" inputmode="email" enterkeyhint="next" autocapitalize="none" spellcheck="false" placeholder="nama@email.com" aria-describedby="auth-email-err">
+      <p class="field-err hidden" id="auth-email-err" role="alert"></p>
+      <div style="margin-top:18px"><button class="btn" id="auth-continue">Lanjut</button></div>
+      <div class="divider">atau</div>
+      <button class="btn btn-ghost" id="auth-otp-start" type="button">Masuk tanpa kata sandi</button>
+      <p class="small" style="text-align:center;margin-top:8px">Kami kirim tautan masuk ke emailmu. Tanpa kata sandi.</p>
+    </div>
+    <!-- Tahap 2: kata sandi (masuk / daftar dikenali otomatis) -->
+    <div id="auth-stage-pass" class="hidden">
+      <button class="linklike" id="auth-back-email" type="button" style="padding-left:0">← Ganti email</button>
+      <p class="auth-who" id="auth-pass-who"></p>
+      <p class="muted" id="auth-pass-mode-text"></p>
+      <label class="f" for="auth-pass" id="auth-pass-label">Kata sandi</label>
+      <div class="pass-wrap">
+        <input type="password" id="auth-pass" autocomplete="current-password" enterkeyhint="go" placeholder="Tulis kata sandimu" autocapitalize="none" spellcheck="false" aria-describedby="auth-pass-hint auth-pass-strength">
+        <button type="button" class="pass-toggle" data-pass-toggle="auth-pass" aria-label="Lihat kata sandi" aria-pressed="false"><span class="pass-eye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="pass-toggle-text">Lihat</span></button>
+      </div>
+      <p class="pass-hint hidden" id="auth-pass-hint">Minimal 8 karakter. Pakai kalimat yang gampang kamu ingat.</p>
+      <div class="pass-meter hidden" id="auth-pass-meter" data-score="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="pass-strength hidden" id="auth-pass-strength" aria-live="polite"></p>
+      <div style="margin-top:18px"><button class="btn" id="auth-submit">Masuk</button></div>
+      <div id="auth-otp-note" class="hidden">
+        <div class="ok" style="margin-top:14px">Tautan masuk juga sudah kami kirim ke emailmu. Boleh klik tautan itu saja, tanpa kata sandi.</div>
+        <div style="margin-top:10px"><button class="btn btn-ghost" id="auth-use-code" type="button">Masuk lewat email</button></div>
+      </div>
+      <p class="small hidden" style="text-align:center;margin-top:14px" id="auth-mode-switch-wrap"><button class="linklike" id="auth-mode-switch" type="button"></button></p>
+      <p class="small" style="text-align:center;margin-top:14px" id="auth-forgot-wrap"><button class="linklike" id="auth-forgot" type="button">Lupa kata sandi?</button></p>
+    </div>
+    <!-- Tahap 3: kode OTP -->
+    <div id="auth-stage-otp" class="hidden">
+      <button class="linklike" id="auth-otp-back" type="button" style="padding-left:0">← Ganti email</button>
+      <p class="auth-who" id="auth-otp-who"></p>
+      <p class="muted">Kami kirim tautan masuk ke emailmu — klik tautan itu, kamu langsung masuk. Kalau emailmu juga memuat kode 6 digit, tulis kodenya di sini.</p>
+      <label class="f" for="otp-1">Kode dari email</label>
+      <div class="otp-row" id="otp-row">
+        <input class="otp-box" id="otp-1" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit kode ke-1">
+        <input class="otp-box" id="otp-2" type="text" inputmode="numeric" maxlength="1" aria-label="Digit kode ke-2">
+        <input class="otp-box" id="otp-3" type="text" inputmode="numeric" maxlength="1" aria-label="Digit kode ke-3">
+        <input class="otp-box" id="otp-4" type="text" inputmode="numeric" maxlength="1" aria-label="Digit kode ke-4">
+        <input class="otp-box" id="otp-5" type="text" inputmode="numeric" maxlength="1" aria-label="Digit kode ke-5">
+        <input class="otp-box" id="otp-6" type="text" inputmode="numeric" maxlength="1" aria-label="Digit kode ke-6">
+      </div>
+      <p class="field-err hidden" id="auth-otp-err" role="alert"></p>
+      <div style="margin-top:16px"><button class="btn" id="auth-otp-verify">Masuk</button></div>
+      <p class="small" style="text-align:center;margin-top:14px">Belum dapat emailnya? <button class="linklike" id="auth-otp-resend" type="button">Kirim ulang</button> <span id="auth-otp-count"></span></p>
+      <p class="small" style="text-align:center">Periksa juga folder Spam/Promosi di emailmu.</p>
+    </div>
+    <!-- Tombol Google disembunyikan sampai provider Google aktif di Supabase (saat ini: "provider is not enabled"). Hapus hidden + class hidden untuk menampilkan lagi. -->
+    <div id="auth-google-wrap" class="hidden" hidden>
+      <div class="divider">atau</div>
+      <button class="btn btn-ghost" id="auth-google">Lanjut dengan Google</button>
+    </div>
+  </div>
+  <div class="card hidden" id="auth-reset-card">
+    <h3>Atur kata sandi baru</h3>
+    <p class="muted">Kamu baru saja membuka tautan atur ulang dari email. Tulis kata sandi barumu di sini.</p>
+    <label class="f" for="auth-newpass">Kata sandi baru</label>
+    <div class="pass-wrap">
+      <input type="password" id="auth-newpass" autocomplete="new-password" placeholder="Tulis kata sandi barumu" autocapitalize="none" spellcheck="false" aria-describedby="auth-newpass-hint auth-newpass-strength">
+      <button type="button" class="pass-toggle" data-pass-toggle="auth-newpass" aria-label="Lihat kata sandi" aria-pressed="false"><span class="pass-eye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="pass-toggle-text">Lihat</span></button>
+    </div>
+    <p class="pass-hint" id="auth-newpass-hint">Minimal 8 karakter. Pakai kalimat yang gampang kamu ingat.</p>
+    <div class="pass-meter hidden" id="auth-newpass-meter" data-score="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p class="pass-strength hidden" id="auth-newpass-strength" aria-live="polite"></p>
+    <div style="margin-top:14px"><button class="btn" id="auth-setpass">Simpan kata sandi baru</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ WIZARD SETUP ============ -->
+<section id="view-setup" class="view hidden">
+ <div class="wrap">
+  <h2 class="page">Siapkan tokomu</h2>
+  <p class="muted" id="wiz-step-label">Langkah 1 dari 5</p>
+  <div class="wiz-head"><i id="wiz-bar-1"></i><i id="wiz-bar-2"></i><i id="wiz-bar-3"></i><i id="wiz-bar-4"></i><i id="wiz-bar-5"></i></div>
+  <div id="demo-banner-setup"></div>
+
+  <!-- Langkah 1: Profil + persiapan -->
+  <div id="wiz-1" class="wizpane">
+    <div class="card">
+      <h3>1 · Nama tokomu</h3>
+      <p class="muted">Nama ini tampil di dashboard kamu. Boleh nama toko, warung, atau nama usaha apa pun.</p>
+      <label class="f" for="wiz-store-name">Nama toko</label>
+      <input type="text" id="wiz-store-name" placeholder="mis. Warung Berkah" autocomplete="organization">
+      <div style="margin-top:14px"><button class="btn" id="btn-wiz-profile">Simpan &amp; Lanjut</button></div>
+      <div id="wiz-profile-result"></div>
+    </div>
+    <div class="card">
+      <h3>Yang perlu disiapkan</h3>
+      <p class="muted">Siapkan tiga hal ini dulu, biar langkah berikutnya lancar:</p>
+      <ol class="prep">
+        <li><b>QRIS statis milikmu</b> — gambar QR dari bank atau e-wallet (DANA/GoPay) yang menerima uang pembeli.</li>
+        <li><b>Satu HP Android di toko</b> — untuk aplikasi pendengar. HP ini harus menyala dan terhubung internet selama toko buka.</li>
+        <li><b>HP lain untuk tes bayar</b> — HP pribadi juga boleh, buat mencoba bayar Rp1.000 di langkah terakhir.</li>
+      </ol>
+      <p class="small">Belum punya QRIS? Buat dulu di aplikasi DANA, GoPay, atau bank kamu (menu QRIS / terima pembayaran), lalu kembali ke sini. <a href="#/bantuan">Lihat panduan lengkap</a></p>
+    </div>
+  </div>
+
+  <!-- Langkah 2: QRIS -->
+  <div id="wiz-2" class="wizpane hidden">
+    <div class="card">
+      <h3>2 · Pasang QRIS kamu <button class="info" data-info="info-qris" aria-label="Penjelasan QRIS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></h3>
+      <div class="info-text" id="info-qris">Pakai QRIS statis milikmu sendiri dari bank atau e-wallet. Uang pembeli masuk langsung ke sana — ArviPay tidak memegang dana.</div>
+      <p class="muted">Pilih cara yang paling mudah:</p>
+      <div style="margin:14px 0"><button class="btn btn-ghost" id="btn-qris-img">Unggah gambar QR</button></div>
+      <input type="file" id="qris-file" accept="image/*" class="hidden">
+      <div class="divider">atau</div>
+      <button class="btn btn-ghost btn-sm" id="btn-qris-text-toggle" style="width:100%">Tempel teks QRIS</button>
+      <div id="qris-text-form" class="hidden">
+        <label class="f" for="qris-payload">Teks QRIS (payload)</label>
+        <textarea id="qris-payload" placeholder="00020101021126..."></textarea>
+        <div style="margin-top:12px"><button class="btn" id="btn-qris-parse">Periksa QRIS</button></div>
+      </div>
+      <div id="qris-result"></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" data-wiz-back="1">Kembali</button></div>
+  </div>
+
+  <!-- Langkah 3: Listener -->
+  <div id="wiz-3" class="wizpane hidden">
+    <div class="card">
+      <h3>3 · Pasang aplikasi pendengar <button class="info" data-info="info-listener" aria-label="Penjelasan aplikasi pendengar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></h3>
+      <div class="info-text" id="info-listener">Bayangkan aplikasi ini seperti kasir yang berjaga di HP toko: setiap ada notifikasi “pembayaran masuk” dari DANA atau GoPay, dia melapor ke ArviPay supaya pesananmu jadi Lunas otomatis.</div>
+      <ol class="prep">
+        <li><b>Unduh aplikasinya</b> di HP Android toko (tombol di bawah).</li>
+        <li><b>Pasang aplikasinya.</b> Kalau HP bertanya “izinkan pasang dari browser ini?”, izinkan ya — ini aplikasi resmi ArviPay.</li>
+        <li><b>Buka aplikasinya, izinkan akses notifikasi</b> saat diminta. Tanpa izin ini dia tidak bisa mendengar pembayaran masuk.</li>
+        <li><b>Hubungkan:</b> pindai QR di bawah dari dalam aplikasi — atau, kalau kamu membuka halaman ini dari HP yang sama, ketik kodenya di aplikasi.</li>
+      </ol>
+      <div style="margin:14px 0"><a class="btn" href="ArviPay-Listener.apk" download>Unduh Aplikasi Pendengar</a><p class="small" style="text-align:center;margin-top:8px">ArviPay Listener v1.0.0 · 3,9 MB · Android</p></div>
+      <div class="qrbox" id="pairing-qr"></div>
+      <p class="small" style="text-align:center">atau ketik kode ini di aplikasi:</p>
+      <div class="code6" id="pairing-code">------</div>
+      <div style="margin:6px 0"><button class="btn btn-ghost btn-sm" id="btn-copy-pairing" style="width:100%">Salin kode</button></div>
+      <p class="small" style="text-align:center" id="pairing-status">Menunggu HP terhubung…</p>
+      <p class="small" style="text-align:center" id="pairing-countdown"></p>
+      <div style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="btn-pairing-new" style="width:100%">Kode kedaluwarsa? Buat kode baru</button></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" data-wiz-back="2">Kembali</button><button class="btn" data-wiz-next="4">Lanjut</button></div>
+  </div>
+
+  <!-- Langkah 4: Tes bayar -->
+  <div id="wiz-4" class="wizpane hidden">
+    <div class="card">
+      <h3>4 · Coba bayar sendiri <button class="info" data-info="info-test" aria-label="Penjelasan tes bayar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></h3>
+      <div class="info-text" id="info-test">Pindai QR ini dan bayar dari HP lain. Uangnya masuk ke QRIS kamu sendiri. Kalau status berubah jadi Lunas, artinya semuanya sudah beres.</div>
+      <div id="test-idle">
+        <p class="muted">Kami buat pesanan tes Rp1.000 ditambah kode unik kecil, supaya mudah dicocokkan.</p>
+        <div style="margin-top:14px"><button class="btn" id="btn-test-start">Buat QR Tes</button></div>
+      </div>
+      <div id="test-active" class="hidden">
+        <div class="qrbox" id="test-qr"></div>
+        <div class="countdown" id="test-countdown">15:00</div>
+        <p style="text-align:center;margin:8px 0">Total bayar: <b id="test-amount">Rp-</b></p>
+        <p style="text-align:center"><span class="chip pending" id="test-status">Menunggu pembayaran</span></p>
+        <div id="test-help" class="hidden">
+          <div class="info-text open">Sudah bayar tapi belum Lunas? Periksa tiga hal ini:
+            <ol class="prep">
+              <li>HP pendengar menyala, terhubung internet, dan statusnya terhubung di langkah sebelumnya.</li>
+              <li>Nominal yang dibayar <b>persis</b> sama dengan total di atas, termasuk kode unik di belakangnya.</li>
+              <li>Tunggu sebentar — notifikasi DANA/GoPay kadang telat. Kami tetap mencocokkan sampai 10 menit sesudah QR kedaluwarsa.</li>
+            </ol>
+            Masih belum juga? Lihat tab “Tidak cocok” di Riwayat, atau <a href="#/bantuan">buka bantuan</a>.
+          </div>
+        </div>
+        <div id="test-again" class="hidden" style="margin-top:14px"><button class="btn" id="btn-test-again">Buat QR Tes Baru</button></div>
+        <div id="test-demo-tools" class="hidden" style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="btn-test-simulate" style="width:100%">Simulasi: pembayaran masuk (mode contoh)</button></div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" data-wiz-back="3">Kembali</button><button class="btn" data-wiz-next="5">Lanjut</button></div>
+    <p class="small" style="text-align:center;margin-top:10px">Tesnya belum berhasil? Kamu tetap boleh lanjut — tes lagi kapan pun dari dashboard.</p>
+  </div>
+
+  <!-- Langkah 5: Sambungkan toko -->
+  <div id="wiz-5" class="wizpane hidden">
+    <div class="card">
+      <h3>5 · Sambungkan ke toko kamu</h3>
+      <p class="muted">Terakhir: beri tokomu “kunci” supaya dia bisa meminta QR pembayaran ke ArviPay.</p>
+      <label class="f">Kunci API <button class="info" data-info="info-apikey5" aria-label="Penjelasan kunci API"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></label>
+      <div class="info-text" id="info-apikey5">Anggap kunci ini seperti kunci pintu tokomu: siapa pun yang memegangnya bisa membuat QR atas namamu. Simpan di tempat aman, jangan dibagikan ke siapa pun. Kunci utuh hanya tampil sekali — salin sekarang.</div>
+      <div class="copyrow"><div class="mono" id="wiz-apikey">memuat…</div><button class="btn btn-sm btn-ghost" id="btn-copy-apikey">Salin</button></div>
+      <label class="f" for="wiz-webhook">Alamat pemberitahuan (webhook) <button class="info" data-info="info-webhook" aria-label="Penjelasan webhook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></label>
+      <div class="info-text" id="info-webhook">Webhook itu seperti kurir: setiap ada pembayaran lunas, ArviPay mengantar kabar ke alamat ini di tokomu, supaya tokomu bisa langsung mengirim barang/file ke pembeli. Belum punya alamatnya? Kosongkan dulu — tokomu tetap bisa memeriksa status pesanan sendiri.</div>
+      <input type="url" id="wiz-webhook" placeholder="https://tokokamu.com/arvipay-webhook">
+      <div style="margin-top:12px"><button class="btn btn-ghost" id="btn-save-webhook">Simpan Alamat Pemberitahuan</button></div>
+      <div id="webhook-result"></div>
+      <div id="wiz-webhook-secret" class="hidden">
+        <label class="f">Kunci rahasia pemberitahuan</label>
+        <div class="copyrow"><div class="mono" id="wiz-webhook-secret-val"></div><button class="btn btn-sm btn-ghost" id="btn-copy-whsec">Salin</button></div>
+        <p class="small">Tokomu memakai kunci ini untuk memastikan kabar lunas benar-benar dari ArviPay. Hanya tampil sekali.</p>
+        <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="btn-webhook-test" style="width:100%">Kirim tes ke tokomu</button></div>
+        <div id="webhook-test-result"></div>
+      </div>
+      <label class="f">Contoh kode untuk tokomu</label>
+      <pre class="code" id="wiz-code"></pre>
+      <div style="margin-top:12px"><button class="btn btn-ghost btn-sm" id="btn-copy-code" style="width:100%">Salin contoh kode</button></div>
+      <p class="small" style="margin-top:10px">Panduan lengkap memasang di toko ada di <a href="#/bantuan">halaman bantuan</a> — termasuk contoh menerima kabar lunas.</p>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" data-wiz-back="4">Kembali</button><button class="btn" id="btn-wiz-done">Selesai — ke Dashboard</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="view-dashboard" class="view hidden">
+ <div class="wrap">
+  <div id="demo-banner-dash"></div>
+  <div class="money">
+    <div class="lbl">Pendapatan hari ini</div>
+    <div class="big" id="sum-today">Rp0</div>
+    <div class="sub">Total keseluruhan: <b id="sum-total">Rp0</b></div>
+  </div>
+  <div id="firstwin"></div>
+  <div class="card">
+    <div class="statusline"><span class="dot off" id="listener-dot"></span><span id="listener-text">Memeriksa HP pendengar…</span></div>
+    <p class="small" id="listener-heartbeat" style="margin-top:4px"></p>
+    <div id="listener-offline-help" class="hidden">
+      <p class="small" style="margin-top:8px">Tenang — uang pembeli tetap masuk ke QRIS-mu. Hanya status Lunas yang menunggu HP pendengar menyala lagi. Periksa: HP menyala &amp; ada internet, aplikasi pendengar terbuka, dan izin notifikasi masih aktif. Matikan juga penghemat baterai untuk aplikasi pendengar supaya tidak dimatikan HP.</p>
+      <div style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="#/perangkat" style="width:100%">Periksa Perangkat</a></div>
+    </div>
+  </div>
+  <div class="menu">
+    <button id="menu-test">Buat QR Tes<span class="hint">Coba bayar Rp1.000</span></button>
+    <a href="#/qris">QRIS Saya<span class="hint">Lihat atau ganti QRIS</span></a>
+    <a href="#/api-key">Kunci API<span class="hint">Untuk sambungan toko</span></a>
+    <a href="#/perangkat">Perangkat<span class="hint">HP pendengar toko</span></a>
+    <a href="#/webhook">Webhook<span class="hint">Alamat pemberitahuan</span></a>
+    <a href="#/link-bayar">Link Bayar<span class="hint">Kirim link, pembeli bayar sendiri</span></a>
+    <a href="#/laporan">Laporan<span class="hint">Rekap &amp; unduh CSV</span></a>
+    <a href="#/unduh">Unduh Aplikasi<span class="hint">Aplikasi pendengar</span></a>
+    <a href="#/bantuan">Bantuan<span class="hint">Panduan &amp; tanya jawab</span></a>
+  </div>
+  <div class="card">
+    <h3>Pesanan terakhir</h3>
+    <div id="dash-orders"><p class="muted">Memuat…</p></div>
+    <div style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#/riwayat" style="width:100%">Lihat semua riwayat</a></div>
+  </div>
+  <div id="dash-test-slot"></div>
+ </div>
+</section>
+
+<!-- ============ QRIS SAYA ============ -->
+<section id="view-qris" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">QRIS Saya</h2>
+  <p class="muted">QRIS yang menerima uang pembeli.</p>
+  <div class="card" id="qris-card"><p class="muted">Memuat…</p></div>
+  <div class="card hidden" id="qris-edit-card">
+    <h3>Ganti QRIS</h3>
+    <label class="f" for="qris-edit-payload">Teks QRIS baru</label>
+    <textarea id="qris-edit-payload" placeholder="00020101021126..."></textarea>
+    <div style="margin:12px 0"><button class="btn btn-ghost" id="btn-qris-edit-img">atau unggah gambar QR</button></div>
+    <input type="file" id="qris-edit-file" accept="image/*" class="hidden">
+    <div id="qris-edit-result"></div>
+    <div class="btn-row" style="margin-top:12px"><button class="btn btn-ghost" id="btn-qris-edit-cancel">Batal</button><button class="btn" id="btn-qris-edit-save">Simpan</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PERANGKAT ============ -->
+<section id="view-devices" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Perangkat</h2>
+  <p class="muted">HP Android yang mendengarkan pembayaran masuk.</p>
+  <div id="devices-list"></div>
+  <div class="card hidden" id="device-add-card">
+    <h3>Hubungkan HP baru</h3>
+    <p class="muted">Pindai QR ini dari aplikasi pendengar di HP baru.</p>
+    <div class="qrbox" id="device-pairing-qr"></div>
+    <p class="small" style="text-align:center">atau masukkan kode ini:</p>
+    <div class="code6" id="device-pairing-code">------</div>
+  </div>
+  <div style="margin-top:14px"><button class="btn" id="btn-device-add">Tambah Perangkat</button></div>
+  <div style="margin-top:10px"><a class="btn btn-ghost" href="ArviPay-Listener.apk" download>Unduh Aplikasi Pendengar (APK)</a></div>
+ </div>
+</section>
+
+<!-- ============ API KEY ============ -->
+<section id="view-apikey" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Kunci API</h2>
+  <p class="muted">Kunci rahasia supaya tokomu bisa membuat QR pembayaran. <button class="info" data-info="info-apikey" aria-label="Penjelasan kunci API"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></p>
+  <div class="info-text" id="info-apikey">Perlakukan seperti kata sandi. Kunci utuh hanya ditampilkan sekali saat dibuat. Kalau bocor, cabut dan buat yang baru.</div>
+  <div id="apikey-new"></div>
+  <div id="apikey-list"></div>
+  <div style="margin-top:14px"><button class="btn" id="btn-apikey-create">Buat Kunci Baru</button></div>
+ </div>
+</section>
+
+<!-- ============ WEBHOOK ============ -->
+<section id="view-webhook" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Webhook</h2>
+  <p class="muted">Alamat di tokomu yang kami kabari setiap pembayaran lunas.</p>
+  <div class="card">
+    <p class="muted">Webhook itu seperti kurir: setiap ada pembayaran lunas, ArviPay mengantar kabar ke alamat ini, supaya tokomu bisa langsung mengirim barang/file ke pembeli.</p>
+    <label class="f" for="webhook-url">Alamat webhook</label>
+    <input type="url" id="webhook-url" placeholder="https://tokokamu.com/arvipay-webhook">
+    <div style="margin-top:14px"><button class="btn" id="btn-webhook-save">Simpan</button></div>
+    <div id="webhook-page-result"></div>
+    <div id="webhook-secret-box" class="hidden">
+      <label class="f">Kunci rahasia pemberitahuan</label>
+      <div class="copyrow"><div class="mono" id="webhook-secret-val"></div><button class="btn btn-sm btn-ghost" id="btn-copy-whsec-page">Salin</button></div>
+      <p class="small">Tokomu memakai kunci ini untuk memastikan kabar lunas benar-benar dari ArviPay. Kunci hanya tampil saat baru dibuat.</p>
+    </div>
+    <div style="margin-top:12px"><button class="btn btn-ghost" id="btn-webhook-test-page">Kirim Tes ke Tokomu</button></div>
+    <div id="webhook-test-page-result"></div>
+    <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="btn-webhook-rotate" style="width:100%">Buat kunci rahasia baru (yang lama berhenti berlaku)</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Notifikasi Telegram</h3>
+    <p class="muted">Dikabari lewat Telegram setiap pembayaran lunas dan bila HP pendengar berhenti terdengar. Tidak perlu website.</p>
+    <div id="telegram-status"><p class="muted">Memuat…</p></div>
+    <div id="telegram-link-box" class="hidden">
+      <p class="small">Tekan tombol di bawah, lalu tekan <b>Mulai</b> di Telegram. Atau kirim kode ini ke bot ArviPay:</p>
+      <div class="code6" id="telegram-code">--------</div>
+      <p class="small" id="telegram-code-expiry" style="text-align:center"></p>
+      <div style="margin-top:10px"><a class="btn" id="telegram-deep-link" href="#" target="_blank" rel="noopener">Buka Telegram &amp; Hubungkan</a></div>
+    </div>
+    <div id="telegram-actions" style="margin-top:12px"></div>
+    <div id="telegram-result"></div>
+  </div>
+
+  <div class="card">
+    <h3>Riwayat pengiriman webhook</h3>
+    <p class="muted">Setiap kabar lunas yang ArviPay antar ke tokomu tercatat di sini. Yang gagal bisa dikirim ulang.</p>
+    <div id="webhook-deliveries"><p class="muted">Memuat…</p></div>
+    <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="btn-deliveries-refresh" style="width:100%">Muat ulang</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RIWAYAT ============ -->
+<section id="view-history" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Riwayat</h2>
+  <div class="tabs"><button id="tab-orders" class="active">Semua pesanan</button><button id="tab-unmatched">Tidak cocok</button></div>
+  <div class="card"><div id="history-list"><p class="muted">Memuat…</p></div></div>
+  <p class="small" id="unmatched-note">Tab “Tidak cocok” berisi pembayaran masuk yang nominalnya tidak sama dengan pesanan mana pun — periksa bila ada yang mencurigakan.</p>
+ </div>
+</section>
+
+<!-- ============ UNDUH ============ -->
+<section id="view-download" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Unduh Aplikasi Pendengar</h2>
+  <p class="muted">Pasang di HP Android toko, izinkan akses notifikasi, lalu hubungkan dengan kode dari menu Perangkat.</p>
+  <div class="card">
+    <h3>ArviPay Listener</h3>
+    <p class="muted">Untuk Android. Membaca notifikasi pembayaran DANA &amp; GoPay.</p>
+    <div style="margin-top:14px"><a class="btn" href="ArviPay-Listener.apk" download>Unduh APK</a></div>
+    <p class="small" style="margin-top:10px">File: ArviPay-Listener.apk</p>
+  </div>
+ </div>
+</section>
+<!-- ============ BANTUAN ============ -->
+<section id="view-help" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Bantuan</h2>
+  <p class="muted">Semua yang perlu kamu tahu untuk memakai ArviPay sendiri, tanpa menunggu bantuan siapa pun.</p>
+
+  <div class="card">
+    <h3>Cara kerja ArviPay, singkatnya</h3>
+    <ol class="prep">
+      <li>Tokomu meminta QR pembayaran ke ArviPay (pakai Kunci API).</li>
+      <li>ArviPay membuat QR dari QRIS milikmu, dengan nominal pas ditambah kode unik kecil (Rp1–200).</li>
+      <li>Pembeli memindai dan membayar — uangnya masuk langsung ke QRIS-mu.</li>
+      <li>HP pendengar di toko mendengar notifikasi pembayaran masuk, lalu melapor ke ArviPay.</li>
+      <li>ArviPay mencocokkan nominalnya. Cocok → pesanan jadi <b>Lunas</b> dan tokomu dikabari.</li>
+    </ol>
+    <p class="small">ArviPay tidak pernah memegang uang pembeli. Kami hanya mengabari tokomu bahwa pembayaran sudah masuk.</p>
+  </div>
+
+  <div class="card">
+    <h3>Pasang di tokomu (untuk yang punya website)</h3>
+    <p class="muted"><b>1. Buat pesanan &amp; QR</b> — tokomu mengirim nominal, ArviPay membalas QR untuk ditampilkan ke pembeli:</p>
+    <pre class="code" id="help-code-create"></pre>
+    <div style="margin:10px 0"><button class="btn btn-ghost btn-sm" data-copy="help-code-create" style="width:100%">Salin contoh</button></div>
+    <p class="muted"><b>2. Tampilkan QR-nya</b> — ubah <span class="mono" style="padding:1px 6px">qr_payload</span> menjadi gambar QR di halaman pembayaranmu. Ingatkan pembeli membayar <b>persis</b> sebesar <span class="mono" style="padding:1px 6px">total</span> (sudah termasuk kode unik) sebelum 15 menit.</p>
+    <p class="muted" style="margin-top:10px"><b>3. Terima kabar lunas</b> — dua cara, pilih salah satu atau dua-duanya:</p>
+    <p class="muted">Cara A (disarankan): ArviPay mengantar kabar ke alamat webhook tokomu. Periksa tanda tangannya supaya yakin kabarnya asli:</p>
+    <pre class="code" id="help-code-webhook"></pre>
+    <div style="margin:10px 0"><button class="btn btn-ghost btn-sm" data-copy="help-code-webhook" style="width:100%">Salin contoh</button></div>
+    <p class="muted">Cara B: tokomu bertanya sendiri status pesanan setiap beberapa detik:</p>
+    <pre class="code" id="help-code-status"></pre>
+    <div style="margin:10px 0"><button class="btn btn-ghost btn-sm" data-copy="help-code-status" style="width:100%">Salin contoh</button></div>
+    <p class="small">Tidak punya website? Kamu tetap bisa memakai ArviPay dari dashboard ini: buat QR Tes untuk menerima pembayaran manual, dan pantau statusnya di Riwayat.</p>
+  </div>
+
+  <div class="card">
+    <h3>Syarat HP pendengar</h3>
+    <ol class="prep">
+      <li>HP <b>Android</b> dengan aplikasi <b>DANA atau GoPay</b> yang menerima QRIS-mu terpasang dan masuk (login).</li>
+      <li>Notifikasi pembayaran DANA/GoPay <b>aktif</b> — jangan dibisukan.</li>
+      <li>Aplikasi pendengar ArviPay terpasang dan <b>izin akses notifikasi</b> diberikan.</li>
+      <li>HP menyala dan terhubung internet selama toko buka. Sambungkan ke pengisi daya supaya tidak mati di tengah hari.</li>
+      <li>Matikan penghemat baterai / optimasi baterai untuk aplikasi pendengar, supaya HP tidak mematikannya diam-diam.</li>
+    </ol>
+  </div>
+
+  <div class="faq">
+    <h2 class="page" style="font-size:20px">Tanya jawab</h2>
+    <details><summary>HP pendengar mati / tidak ada internet, apa yang terjadi?</summary><p>Uang pembeli tetap masuk ke QRIS-mu seperti biasa. Yang tertunda hanya status Lunas-nya: begitu HP menyala dan terhubung lagi, notifikasi yang tertunda terkirim dan pesanan dicocokkan. Kami memberi toleransi 10 menit sesudah QR kedaluwarsa untuk notifikasi yang telat. Kalau HP mati berjam-jam, periksa tab “Tidak cocok” di Riwayat dan cocokkan manual dengan mutasi DANA/GoPay-mu.</p></details>
+    <details><summary>Pembeli sudah bayar tapi status belum Lunas?</summary><p>Periksa berurutan: (1) HP pendengar terhubung (titik hijau di dashboard); (2) nominal yang dibayar persis sama dengan total QR, termasuk kode uniknya — selisih Rp1 saja tidak akan cocok; (3) tunggu beberapa menit, notifikasi DANA/GoPay kadang telat. Pembayaran yang tidak cocok nominalnya muncul di tab “Tidak cocok”.</p></details>
+    <details><summary>Kenapa nominalnya ada tambahan Rp1–200?</summary><p>Itu kode unik supaya ArviPay tahu pembayaran masuk itu untuk pesanan yang mana. Pembeli membayar totalnya (harga + kode unik), dan seluruh uangnya masuk ke QRIS-mu.</p></details>
+    <details><summary>QR-nya kedaluwarsa, bagaimana?</summary><p>Setiap QR berlaku 15 menit. Lewat dari itu, buat pesanan/QR baru — jangan pakai QR lama, karena nominalnya bisa tertukar dengan pesanan lain.</p></details>
+    <details><summary>Kode pairing kedaluwarsa atau HP gagal terhubung?</summary><p>Kode berlaku 10 menit dan hanya bisa dipakai sekali. Buat kode baru dari menu Perangkat, lalu masukkan lagi di aplikasi. Pastikan aplikasi pendengar sudah diberi izin notifikasi.</p></details>
+    <details><summary>Ganti HP atau ganti QRIS?</summary><p>HP baru: hubungkan dari menu Perangkat (Tambah Perangkat), HP lama boleh dicabut aksesnya dari daftar perangkat. QRIS baru: ganti dari menu QRIS Saya — pesanan berikutnya otomatis memakai QRIS baru.</p></details>
+    <details><summary>Kunci API bocor / lupa?</summary><p>Kunci utuh hanya tampil sekali. Kalau bocor atau lupa, cabut kunci lama di menu Kunci API lalu buat yang baru, dan pasang kunci baru di tokomu.</p></details>
+    <details><summary>Apakah ArviPay memegang dana saya?</summary><p>Tidak. Pembeli membayar langsung ke QRIS milikmu. ArviPay tidak pernah menerima, menahan, atau meneruskan uang pembeli.</p></details>
+  </div>
+ </div>
+</section>
+<!-- ============ LINK BAYAR ============ -->
+<section id="view-links" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Link Bayar</h2>
+  <p class="muted">Buat link, kirim ke pembeli lewat chat apa pun. Pembeli membuka link, memindai QR, selesai — tanpa perlu website dan tanpa daftar akun.</p>
+  <div class="card">
+    <h3>Buat link baru</h3>
+    <label class="f" for="link-title">Judul (nama produk/jasa)</label>
+    <input type="text" id="link-title" placeholder="mis. Sate Ayam 10 Tusuk" maxlength="120">
+    <label class="f" for="link-desc">Keterangan (boleh kosong)</label>
+    <input type="text" id="link-desc" placeholder="mis. Sudah termasuk lontong" maxlength="500">
+    <label class="f" for="link-amount">Nominal tetap (Rp) — kosongkan bila pembeli yang menentukan nominal</label>
+    <input type="number" id="link-amount" inputmode="numeric" placeholder="mis. 25000">
+    <label class="f" for="link-expiry">Berlaku sampai (boleh kosong = selamanya)</label>
+    <input type="datetime-local" id="link-expiry">
+    <div style="margin-top:14px"><button class="btn" id="btn-link-create">Buat Link</button></div>
+    <div id="link-create-result"></div>
+  </div>
+  <div class="card">
+    <h3>Link kamu</h3>
+    <div id="links-list"><p class="muted">Memuat…</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ LAPORAN ============ -->
+<section id="view-reports" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/dashboard">← Dashboard</a>
+  <h2 class="page">Laporan</h2>
+  <p class="muted">Rekap penjualan tokomu. Semua angka dari pembayaran yang benar-benar lunas.</p>
+  <div class="tabs">
+    <button id="rep-day">Hari ini</button>
+    <button id="rep-week" class="active">7 hari</button>
+    <button id="rep-month">30 hari</button>
+  </div>
+  <div class="money">
+    <div class="lbl">Total lunas</div>
+    <div class="big" id="rep-total">Rp0</div>
+    <div class="sub" id="rep-sub">Memuat…</div>
+  </div>
+  <div class="card">
+    <h3>Per hari</h3>
+    <div id="rep-days"><p class="muted">Memuat…</p></div>
+  </div>
+  <div class="card">
+    <h3>Unduh data</h3>
+    <p class="muted">Unduh semua transaksi dalam rentang ini sebagai file CSV (bisa dibuka di Excel/Google Sheets) untuk pembukuan.</p>
+    <div style="margin-top:12px"><button class="btn" id="btn-rep-csv">Unduh CSV</button></div>
+    <div id="rep-csv-result"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ HALAMAN BAYAR PUBLIK ============ -->
+<section id="view-pay" class="view hidden">
+ <div class="wrap">
+  <div id="pay-body"><p class="muted">Memuat…</p></div>
+ </div>
+</section>
+
+<!-- ============ HARGA ============ -->
+<section id="view-pricing" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/">← Beranda</a>
+  <h2 class="page">Harga</h2>
+  <div class="card">
+    <h3>Masa awal: gratis</h3>
+    <p class="muted">ArviPay saat ini <b>gratis</b> untuk merchant awal — tanpa biaya bulanan, tanpa potongan dari pembayaran pembeli. Uang pembeli masuk utuh ke QRIS milikmu.</p>
+    <p class="muted" style="margin-top:8px">Bila nanti ArviPay berbayar, harga akan diumumkan jauh-jauh hari di halaman ini dan lewat email sebelum berlaku. Kamu bebas berhenti kapan saja sebelum itu.</p>
+  </div>
+  <div class="card">
+    <h3>Yang kamu dapat</h3>
+    <ol class="prep">
+      <li>QR pembayaran otomatis dengan nominal pas (QRIS milikmu sendiri).</li>
+      <li>Konfirmasi lunas otomatis lewat HP pendengar (DANA &amp; GoPay).</li>
+      <li>Link pembayaran untuk jualan lewat chat.</li>
+      <li>Notifikasi Telegram + webhook untuk tokomu.</li>
+      <li>Laporan penjualan dan unduhan CSV.</li>
+    </ol>
+  </div>
+  <div style="margin:22px 0"><a class="btn" href="#/daftar">Mulai Sekarang — Gratis</a></div>
+ </div>
+</section>
+
+<!-- ============ SYARAT LAYANAN ============ -->
+<section id="view-terms" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/">← Beranda</a>
+  <h2 class="page">Syarat Layanan</h2>
+  <div class="card legal">
+    <p class="small">Terakhir diperbarui: 13 Desember 2026</p>
+    <h3>1. Apa itu ArviPay</h3>
+    <p>ArviPay adalah layanan bantu konfirmasi pembayaran QRIS. ArviPay membuat QR pembayaran dari QRIS statis milik merchant dan memberi tahu merchant bila pembayaran terkonfirmasi masuk. <b>ArviPay bukan lembaga keuangan, bukan payment gateway, dan tidak pernah menerima, menahan, atau meneruskan dana pembeli.</b> Seluruh dana berpindah langsung dari pembeli ke penyedia QRIS merchant.</p>
+    <h3>2. Akun merchant</h3>
+    <p>Kamu bertanggung jawab atas keamanan akun, kata sandi, dan kunci API milikmu. Aktivitas yang terjadi lewat akunmu dianggap aktivitasmu. Segera cabut kunci API yang bocor dan ganti kata sandi bila akunmu terancam.</p>
+    <h3>3. QRIS dan HP pendengar</h3>
+    <p>Kamu wajib memakai QRIS yang sah milikmu sendiri. Konfirmasi pembayaran bergantung pada aplikasi pendengar di HP-mu yang membaca notifikasi DANA/GoPay; bila HP mati, tidak ada internet, atau notifikasi dibisukan, konfirmasi bisa tertunda. Kamu tetap wajib mencocokkan pembayaran yang meragukan dengan mutasi resmi penyedia QRIS-mu.</p>
+    <h3>4. Batasan konfirmasi</h3>
+    <p>ArviPay mencocokkan nominal pembayaran dengan pesanan yang menunggu. Kami berusaha akurat, tetapi konfirmasi otomatis bukan bukti hukum pembayaran — bukti sah adalah catatan pada penyedia QRIS-mu. ArviPay tidak bertanggung jawab atas kerugian akibat pengiriman barang/jasa sebelum dana benar-benar terverifikasi di mutasimu.</p>
+    <h3>5. Penggunaan yang dilarang</h3>
+    <p>Dilarang memakai ArviPay untuk kegiatan melawan hukum, penipuan, pencucian uang, atau menjual barang/jasa terlarang. Kami dapat menonaktifkan akun yang melanggar tanpa pemberitahuan sebelumnya.</p>
+    <h3>6. Harga</h3>
+    <p>Selama masa awal layanan ini gratis. Bila harga berubah, kami mengumumkan paling lambat 30 hari sebelum berlaku lewat halaman Harga dan email terdaftar.</p>
+    <h3>7. Ketersediaan layanan</h3>
+    <p>Kami berusaha menjaga layanan tetap berjalan, tetapi tidak menjamin tanpa gangguan. Pemeliharaan dan gangguan pihak ketiga (penyedia QRIS, jaringan, Telegram) dapat memengaruhi layanan.</p>
+    <h3>8. Penghentian</h3>
+    <p>Kamu dapat berhenti memakai ArviPay kapan saja. Kami dapat menghentikan layanan dengan pemberitahuan wajar, kecuali untuk pelanggaran pada poin 5.</p>
+    <h3>9. Perubahan syarat</h3>
+    <p>Syarat ini dapat berubah; versi terbaru selalu tampil di halaman ini dengan tanggal pembaruan. Melanjutkan pemakaian setelah perubahan berarti kamu menyetujui versi terbaru.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ KEBIJAKAN PRIVASI ============ -->
+<section id="view-privacy" class="view hidden">
+ <div class="wrap">
+  <a class="back" href="#/">← Beranda</a>
+  <h2 class="page">Kebijakan Privasi</h2>
+  <div class="card legal">
+    <p class="small">Terakhir diperbarui: 13 Desember 2026</p>
+    <h3>Data yang kami simpan</h3>
+    <p>Email akun, nama toko, teks QRIS statis milikmu, data pesanan (nominal, status, waktu), catatan notifikasi pembayaran yang dibaca aplikasi pendengar (nominal, nama aplikasi, judul/isi notifikasi untuk pencocokan), alamat webhook, dan — bila kamu menghubungkannya — identitas Telegram untuk pengiriman notifikasi.</p>
+    <h3>Yang tidak kami simpan</h3>
+    <p>Kami tidak menyimpan dana, nomor rekening, kata sandi DANA/GoPay, atau data kartu pembayaran. Kata sandi akunmu dikelola sistem autentikasi dan tidak pernah tampil ke kami. Kunci API disimpan sebagai sidik jari (hash), bukan teks utuh.</p>
+    <h3>Penggunaan data</h3>
+    <p>Data dipakai semata-mata untuk menjalankan layanan: membuat QR, mencocokkan pembayaran, mengirim notifikasi/webhook, menampilkan laporan, dan menjaga keamanan (mis. membatasi percobaan kode pairing). Kami tidak menjual data merchant atau pembeli ke pihak mana pun.</p>
+    <h3>Pihak ketiga</h3>
+    <p>Layanan berjalan di atas penyedia infrastruktur (hosting dan basis data) dan, untuk notifikasi, Telegram. Data yang diteruskan ke Telegram hanya isi pesan notifikasi tokomu. Pembayaran itu sendiri diproses penyedia QRIS-mu, di luar ArviPay.</p>
+    <h3>Retensi</h3>
+    <p>Catatan pengiriman webhook dan log notifikasi dibersihkan otomatis setelah 90 hari. Data pesanan disimpan selama akunmu aktif untuk laporanmu.</p>
+    <h3>Hak kamu</h3>
+    <p>Kamu dapat meminta salinan atau penghapusan data akunmu lewat kontak yang tercantum di halaman Bantuan. Penghapusan akun menghapus data toko, pesanan, dan tautan Telegram milikmu.</p>
+    <h3>Keamanan</h3>
+    <p>Akses data dibatasi per merchant, kunci rahasia perangkat tidak pernah keluar dari server, dan komunikasi memakai HTTPS. Tidak ada sistem yang sempurna — laporkan dugaan kebocoran secepatnya agar kami bisa bertindak.</p>
+  </div>
+ </div>
+</section>
+</main>
+
+<nav class="bottom hidden" id="bottom-nav"><div class="in">
+  <a href="#/dashboard" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Beranda</a>
+  <a href="#/riwayat" data-nav="riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Riwayat</a>
+  <a href="#/perangkat" data-nav="perangkat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>Perangkat</a>
+  <a href="#/api-key" data-nav="api-key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 4l3 3M14 7l3 3"/></svg>Kunci API</a>
+</div></nav>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
